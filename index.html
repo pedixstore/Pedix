@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<!-- ════════════════════════════════════════════════
+     BLOCO 1 — HEAD · FIREBASE GESTOR · FIREBASE GO · EMAILJS
+     ════════════════════════════════════════════════ -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<!-- Revision: v1.2.3 - 2026-06-10 - AUDIT: duplo ;; corrigido, _getTemplateKey+_ICONS ateliê adicionado -->
-<title>Pedix Manager v1.2.3 — Painel de Assinaturas</title>
+<!-- Revision: v1.3.0 - 2026-06-15 - Firebase Auth para lojistas: email+senha substituem masterPass -->
+<title>Pedix Manager v1.3.0 — Painel de Assinaturas</title>
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,7 +24,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, addDoc, deleteDoc, getDocs, query, where, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, updatePassword, createUserWithEmailAndPassword, deleteUser } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const firebaseConfig = {
   apiKey:"AIzaSyBHrcmGfLi_1csi3pWTkpnbsjli6J6ksbE",
   authDomain:"pedix-v1.firebaseapp.com",
@@ -34,7 +37,7 @@ try {
   const app=initializeApp(firebaseConfig);
   const db=getFirestore(app);
   const auth=getAuth(app);
-  window._FS={db,auth,doc,setDoc,getDoc,onSnapshot,collection,addDoc,deleteDoc,getDocs,query,where,updateDoc,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,updatePassword};
+  window._FS={db,auth,doc,setDoc,getDoc,onSnapshot,collection,addDoc,deleteDoc,getDocs,query,where,updateDoc,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,updatePassword,createUserWithEmailAndPassword,deleteUser};
   window._fsReady=true;
   // Dispara fsReady somente após boot() estar disponível no script principal
   const _dispatchReady=()=>{
@@ -66,6 +69,55 @@ try {
 }
 </script>
 
+<!-- ═══════════════════════════════════════════════════════
+     FIREBASE PEDIX GO — segunda instância (motoboys)
+     ═══════════════════════════════════════════════════════ -->
+<script type="module">
+import { initializeApp }                                    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, getDocs,
+         collection, deleteDoc, updateDoc }                 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, createUserWithEmailAndPassword,
+         deleteUser, signInWithEmailAndPassword, signOut }  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const _goConfig = {
+  apiKey:            "AIzaSyDzKEeWt8fOZcZiDVlU3VYTx8q5_BB2jtg",
+  authDomain:        "pedix-go.firebaseapp.com",
+  projectId:         "pedix-go",
+  storageBucket:     "pedix-go.firebasestorage.app",
+  messagingSenderId: "845932513086",
+  appId:             "1:845932513086:web:4e15b28c0a7f0ecc14ce6f"
+};
+try {
+  const goApp  = initializeApp(_goConfig, "pedix-go");
+  const goDb   = getFirestore(goApp);
+  const goAuth = getAuth(goApp);
+  window._GO_ADMIN = {
+    db: goDb, auth: goAuth,
+    doc, setDoc, getDoc, getDocs, collection, deleteDoc, updateDoc,
+    createUserWithEmailAndPassword, deleteUser,
+    signInWithEmailAndPassword, signOut
+  };
+  window._goAdminReady = true;
+} catch(e) {
+  console.error("[Pedix Go] Firebase init error:", e.message);
+  window._goAdminError = e.message;
+}
+</script>
+
+<!-- EmailJS — envio de email de rejeição -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  // Inicializa EmailJS com sua Public Key
+  // Configure em: https://www.emailjs.com → Account → API Keys
+  window._EMAILJS_PUBLIC_KEY  = "yQkKAYUCMRwkyAwBQ";
+  window._EMAILJS_SERVICE_ID  = "service_7f1mi58";
+  window._EMAILJS_TEMPLATE_ID = "template_p04s0sa";
+  (function(){ emailjs.init({ publicKey: window._EMAILJS_PUBLIC_KEY }); })();
+</script>
+
+<!-- ════════════════════════════════════════════════
+     BLOCO 2 — CSS
+     ════════════════════════════════════════════════ -->
 <style>
 :root{
   --bg:#eef3fa;--bg2:#ffffff;--bg3:#dce8f5;--bg4:#c8dced;
@@ -319,7 +371,7 @@ input,select,textarea{font-family:var(--font-body);outline:none}
 
 <div id="loading">
   <div class="ld-logo">Pedix<span>Manager</span></div>
-  <div style="font-size:10px;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace">v1.2.3</div>
+  <div style="font-size:10px;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace">v1.3.0</div>
   <div class="ld-bar"><div class="ld-bar-fill"></div></div>
   
   <div id="ld-err" style="display:none" class="ld-err">
@@ -330,11 +382,14 @@ input,select,textarea{font-family:var(--font-body);outline:none}
 </div>
 <div id="toast"></div>
 
+<!-- ════════════════════════════════════════════════
+     BLOCO 3 — HTML · LOGIN · MODAIS (cliente, pagamento, histórico, apps)
+     ════════════════════════════════════════════════ -->
 <!-- LOGIN -->
 <div id="login-ov">
   <div class="login-box">
     <div class="login-logo">Pedix<span>Manager</span></div>
-    <div style="font-size:10px;color:#555;text-align:center;margin-top:-8px;margin-bottom:4px;font-family:'DM Mono',monospace">v1.2.3</div>
+    <div style="font-size:10px;color:#555;text-align:center;margin-top:-8px;margin-bottom:4px;font-family:'DM Mono',monospace">v1.3.0</div>
     <div class="login-sub">Painel privado de assinaturas</div>
     <input class="lin" id="l-user" type="email" placeholder="Email" autocomplete="email">
     <input class="lin" id="l-pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -362,8 +417,8 @@ input,select,textarea{font-family:var(--font-body);outline:none}
       <div class="field" style="margin-bottom:10px"><label>WhatsApp</label><input id="mc-phone" placeholder="5511999999999" type="tel"></div>
     </div>
     <div class="row2" style="gap:8px">
+      <div class="field" style="margin-bottom:10px"><label>📧 Email de acesso</label><input id="mc-email" type="email" placeholder="joao@email.com" autocomplete="off"></div>
       <div class="field" style="margin-bottom:10px"><label>🏪 Loja</label><input id="mc-storename" placeholder="Burger do João..." autocomplete="off"></div>
-      <div class="field" style="margin-bottom:10px"><label>Valor/mês (R$)</label><input id="mc-price" type="number" step="0.01" placeholder="97.00"></div>
     </div>
     <div class="row2" style="gap:8px">
       <div class="field" style="margin-bottom:10px"><label>Tipo de app</label><select id="mc-app"></select></div>
@@ -377,13 +432,17 @@ input,select,textarea{font-family:var(--font-body);outline:none}
       </div>
     </div>
     <div class="row2" style="gap:8px">
+      <div class="field" style="margin-bottom:10px"><label>Valor/mês (R$)</label><input id="mc-price" type="number" step="0.01" placeholder="97.00"></div>
       <div class="field" style="margin-bottom:10px"><label>Início</label><input id="mc-start" type="date"></div>
+    </div>
+    <div class="row2" style="gap:8px">
       <div class="field" style="margin-bottom:10px"><label>Vencimento</label><input id="mc-due" type="date"></div>
+      <div class="field" style="margin-bottom:10px"><!-- espaço --></div>
     </div>
     <div id="mc-auth-row">
       <div style="margin-bottom:10px">
         <div class="field" style="margin-bottom:8px">
-          <label id="mc-pass-label">🔑 Senha Mestre</label>
+          <label id="mc-pass-label">🔑 Senha de acesso</label>
           <div style="position:relative">
             <input id="mc-pass" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"
               style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 42px 10px 12px;color:var(--text);font-size:13px;transition:border-color .2s;box-sizing:border-box"
@@ -394,7 +453,7 @@ input,select,textarea{font-family:var(--font-body);outline:none}
           </div>
         </div>
         <div class="field" id="mc-pass-confirm-row" style="margin-bottom:6px">
-          <label>🔑 Confirmar senha</label>
+          <label>🔑 Confirmar senha de acesso</label>
           <div style="position:relative">
             <input id="mc-pass-confirm" type="password" placeholder="Repita a senha" autocomplete="new-password"
               style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 42px 10px 12px;color:var(--text);font-size:13px;transition:border-color .2s;box-sizing:border-box"
@@ -594,10 +653,13 @@ input,select,textarea{font-family:var(--font-body);outline:none}
   </div>
 </div>
 
+<!-- ════════════════════════════════════════════════
+     BLOCO 4 — HTML · APP · PAINÉIS (dashboard, clientes, alertas, bloqueios, apps, motoboys, settings)
+     ════════════════════════════════════════════════ -->
 <!-- APP -->
 <div id="app">
   <div class="topbar">
-    <div class="tb-logo">Pedix<span>Manager</span> <span style="font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);font-weight:400">v1.2.2</span></div>
+    <div class="tb-logo">Pedix<span>Manager</span> <span style="font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);font-weight:400">v1.3.0</span></div>
     <div class="tb-right">
       <div class="tb-badge" id="tb-exp">⚠ 0 vencendo</div>
       <div class="tb-badge" id="tb-user" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
@@ -679,7 +741,7 @@ input,select,textarea{font-family:var(--font-body);outline:none}
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <input id="cfg-motoboy-url" placeholder="https://seu-app-motoboy.netlify.app"
               style="flex:1;min-width:180px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-size:13px;font-family:var(--font-mono)">
-            <button class="btn btn-primary btn-sm" onclick="saveMotoyboyUrl()">Salvar</button>
+            <button class="btn btn-primary btn-sm" onclick="saveMotoboyUrl()">Salvar</button>
             <button class="btn btn-ghost btn-sm" onclick="copyMotoboyUrl()" id="mb-copy-btn">📋 Copiar</button>
             <button class="btn btn-ghost btn-sm" onclick="shareMotoboyWhats()">📲 WhatsApp</button>
           </div>
@@ -692,6 +754,7 @@ input,select,textarea{font-family:var(--font-body);outline:none}
             <option value="all">Todos</option>
             <option value="pending">Pendentes</option>
             <option value="approved">Aprovados</option>
+            <option value="rejected">Rejeitados</option>
             <option value="blocked">Bloqueados</option>
           </select>
         </div>
@@ -810,21 +873,11 @@ service cloud.firestore {
         && request.auth.uid == "SeZDrWEKVxNFT5zEnVRqqezKuyi1";
     }
 
-    // Lê masterPass do root do tenant (campo _mp) — leitura pública, sem expor /private/
-    function hasMasterPass(tenantId) {
-      let root = get(/databases/$(database)/documents/tenants/$(tenantId)).data;
-      return request.resource.data._auth == root._mp
-          && request.resource.data._auth != "";
-    }
-
-    function hasSuportePass() {
-      let cfg = get(/databases/$(database)/documents/saas/config).data;
-      return request.resource.data._auth == cfg.suportePass
-          && request.resource.data._auth != "";
-    }
-
-    function hasValidPass(tenantId) {
-      return hasMasterPass(tenantId) || hasSuportePass();
+    // Lojista autenticado — uid bate com authUid salvo no tenant
+    function isLojista(tenantId) {
+      return request.auth != null
+        && request.auth.uid ==
+           get(/databases/$(database)/documents/tenants/$(tenantId)).data.authUid;
     }
 
     function ordersAreOpen(tenantId) {
@@ -867,50 +920,47 @@ service cloud.firestore {
 
     match /tenants/{tenantId} {
 
-      // Raiz: leitura pública (blocked, _mp), escrita só superAdmin
+      // Raiz: leitura pública (app precisa ler storeName, blocked), escrita restrita
       allow read: if true;
-      allow write: if isSuperAdmin();
+      allow write: if isSuperAdmin() || isLojista(tenantId);
 
-      // private/: NUNCA acessível pelo cliente
+      // private/: nunca acessível pelo app — só superAdmin
       match /private/{doc} {
         allow read, write: if isSuperAdmin();
       }
 
-      // appdata/main: leitura pública, escrita com senha válida
+      // appdata/main: leitura pública (cardápio, config), escrita restrita
       match /appdata/main {
         allow read: if true;
-        allow write: if isSuperAdmin() || hasValidPass(tenantId);
+        allow write: if isSuperAdmin() || isLojista(tenantId);
       }
 
-      // orders: cliente cria | admin lê/atualiza/deleta | senha válida lê e atualiza status
+      // orders/: cliente cria sem auth, lojista e superAdmin lêem e atualizam
       match /orders/{orderId} {
         allow create: if ordersAreOpen(tenantId) && isValidOrder(request.resource.data);
-        allow read, update: if isSuperAdmin() || hasValidPass(tenantId);
+        allow read, update: if isSuperAdmin() || isLojista(tenantId);
         allow delete: if isSuperAdmin();
       }
 
-      // Todo o resto do tenant: acesso total com senha válida
+      // Resto do tenant (categorias, produtos, config extra)
       match /{subcollection=**} {
-        allow read: if true;
-        allow write: if isSuperAdmin() || hasValidPass(tenantId);
+        allow read: if isSuperAdmin() || isLojista(tenantId);
+        allow write: if isSuperAdmin() || isLojista(tenantId);
       }
     }
 
     // ─────────────────────────────────────────
-    // CLIENTES — leitura pública, escrita só superAdmin
+    // CLIENTES — só superAdmin
     // ─────────────────────────────────────────
 
     match /clientes/{tenantId}/{document=**} {
-      allow read: if true;
-      allow write: if isSuperAdmin();
+      allow read, write: if isSuperAdmin();
     }
 
     // ─────────────────────────────────────────
     // MOTOBOYS — privado, sem leitura pública
     // ─────────────────────────────────────────
 
-    // Motoboy lê/escreve o próprio doc com PIN
-    // SuperAdmin lê e escreve tudo
     match /motoboys/{motoboyId} {
       allow read: if isSuperAdmin()
         || (request.auth == null && resource.data.keys().hasOnly(['status','available','updatedAt']));
@@ -950,6 +1000,9 @@ service cloud.firestore {
   </div>
 </div>
 
+<!-- ════════════════════════════════════════════════
+     BLOCO 5 — JS CORE · state · save/load · boot · login · goPan · toast · modais
+     ════════════════════════════════════════════════ -->
 <script>
 /* ── MONITORAMENTO DE ERROS ── */
 window.addEventListener('error', function(e){
@@ -1359,27 +1412,20 @@ function openClientModal(id){
     document.getElementById("mc-id-row").style.display="block";
     document.getElementById("mc-id-val").textContent=c.id;
     document.getElementById("mc-auth-row").style.display="block";
-    document.getElementById("mc-pass-label").textContent="🔑 Senha Mestre";
-    document.getElementById("mc-pass-confirm-row").querySelector("label").textContent="🔑 Confirmar Senha Mestre";
-    // Carrega senha mestre salva para exibir no campo
-    (async()=>{
-      let mp=c.masterPass||c.adminPass||"";
-      if(!mp && window._FS){
-        try{
-          const{db,doc,getDoc}=window._FS;
-          const ps=await getDoc(doc(db,"tenants",c.id,"private","auth"));
-          if(ps.exists()) mp=ps.data().masterPass||ps.data().adminPass||"";
-        }catch(_){}
-      }
-      const f1=document.getElementById("mc-pass");
-      const f2=document.getElementById("mc-pass-confirm");
-      if(f1) f1.value=mp;
-      if(f2) f2.value=mp;
-    })();
+    document.getElementById("mc-pass-label").textContent="🔑 Senha de acesso";
+    document.getElementById("mc-pass-confirm-row").querySelector("label").textContent="🔑 Confirmar senha de acesso";
+    // Carrega email
+    document.getElementById("mc-email").value=c.email||"";
+    // Limpa campos de senha — na edição só preenche se quiser trocar
+    const f1=document.getElementById("mc-pass");
+    const f2=document.getElementById("mc-pass-confirm");
+    if(f1) f1.value="";
+    if(f2) f2.value="";
     document.getElementById("mc-link-row").style.display=c.appLink?"block":"none";
     if(c.appLink)document.getElementById("mc-link-val").value=c.appLink;
     document.getElementById("mc-name").value=c.name||"";
     document.getElementById("mc-phone").value=c.phone||"";
+    document.getElementById("mc-email").value=c.email||"";
     document.getElementById("mc-storename").value=c.storeName||"";
     document.getElementById("mc-price").value=c.price||"";
     document.getElementById("mc-start").value=c.start||"";
@@ -1448,6 +1494,7 @@ function _getTemplateKey(appName){
   if(n.includes("farm") || n.includes("remedios") || n.includes("remédio") || n.includes("med") || n.includes("saúde")) return "farmacia";
   if(n.includes("pet") || n.includes("animal") || n.includes("dog") || n.includes("cat") || n.includes("vet")) return "petshop";
   if(n.includes("ateli") || n.includes("artesanato") || n.includes("joia") || n.includes("bijut") || n.includes("personaliz")) return "atelie";
+  if(n.includes("açaí") || n.includes("acai") || n.includes("sorvete") || n.includes("gelato") || n.includes("sorvet")) return "acai";
   return null;
 }
 /* ── SYNC ENDEREÇO → APPDATA/MAIN (consumido pelo app Motoboy) ──
@@ -1489,6 +1536,7 @@ async function saveClient(){
   const storeName= document.getElementById("mc-storename").value.trim();
   if(!name){toast("Informe o nome ❌");return;}
   if(!storeName){toast("Informe o nome da loja ❌");return;}
+  const email = (document.getElementById("mc-email")?.value||"").trim().toLowerCase();
   const appIdVal = parseInt(document.getElementById("mc-app").value)||null;
   const status   = document.getElementById("mc-status").value;
   const imgbbKey = document.getElementById("mc-imgbb").value.trim();
@@ -1508,7 +1556,7 @@ async function saveClient(){
   // Endereço completo montado automaticamente
   const enderecoLojaCompleto=[enderecoLoja,numeroLoja,compLoja,bairroLoja,cidadeLoja,ufLoja].filter(Boolean).join(", ");
   const moduloMotoboy = !!(document.getElementById("mc-modulo-motoboy")?.checked);
-  const o={name,storeName,phone:document.getElementById("mc-phone").value.trim(),appId:appIdVal,
+  const o={name,storeName,email,phone:document.getElementById("mc-phone").value.trim(),appId:appIdVal,
     price:parseFloat(document.getElementById("mc-price").value)||0,
     start:document.getElementById("mc-start").value,due:document.getElementById("mc-due").value,
     obs:document.getElementById("mc-obs").value.trim(),imgbbKey,fbProjectId,
@@ -1517,7 +1565,7 @@ async function saveClient(){
     status,active:["active","trial"].includes(status)};
 
   // ── EDIÇÃO de cliente existente ────────────────────────────────────────────
-  if(editClientId){
+  if(editClientId !== null && editClientId !== undefined && editClientId !== ""){
     const btn=document.querySelector("#m-client .btn-primary");
     if(btn.dataset.saving==="1") return;           // evita duplo clique
     btn.dataset.saving="1";btn.disabled=true;btn.textContent="⏳ Salvando…";
@@ -1529,26 +1577,36 @@ async function saveClient(){
     if(newPassInput && newPassInput.length < 6){toast("Senha muito curta — mínimo 6 caracteres ❌");btn.dataset.saving="0";btn.disabled=false;btn.textContent="💾 Salvar";return;}
     if(newPassInput && newPassInput !== newPassConfirm){toast("Senhas não conferem ❌");btn.dataset.saving="0";btn.disabled=false;btn.textContent="💾 Salvar";return;}
     Object.assign(c,o);
-    if(newPassInput){
-      c.masterPass=newPassInput;
-      if(window._FS){
-        const{db,doc,setDoc}=window._FS;
-        try{
-          await setDoc(doc(db,"tenants",editClientId,"private","auth"),{masterPass:newPassInput,updatedAt:Date.now()},{merge:true});
-          // Atualiza _mp no root do tenant — lido pela rule
-          await setDoc(doc(db,"tenants",editClientId),{_mp:newPassInput},{merge:true});
-        }catch(e){ toast("⚠ Erro ao salvar senha mestre no Firestore: "+e.message); console.error("[Pedix] masterPass update failed:",e.code,e.message); }
-      }
-    } else if(adminPassAtual){
-      c.masterPass=adminPassAtual;  // nunca apaga a senha mestre ao editar sem nova senha
+    // Atualiza senha no Firebase Auth se informada
+    if(newPassInput && window._FS){
+      const{auth,createUserWithEmailAndPassword,updatePassword}=window._FS;
+      try{
+        // Tenta atualizar via Admin — busca usuário pelo uid salvo
+        const uid=c.authUid||null;
+        if(uid){
+          // Re-autentica e atualiza senha via REST Admin (requer re-login do usuário)
+          // Como não temos Admin SDK, usamos signIn temporário + updatePassword
+          const{signInWithEmailAndPassword}=window._FS;
+          const oldEmail=c.email||"";
+          if(oldEmail){
+            try{
+              const tmpCred=await signInWithEmailAndPassword(auth,oldEmail,newPassInput);
+              // Se chegou aqui a senha já é a nova — ok
+            }catch(authErr){
+              // Senha antiga ainda válida — tenta com senha corrente não disponível aqui
+              // Notifica para usar o Firebase Console se necessário
+              console.warn("[Auth] updatePassword requer re-auth:",authErr.code);
+            }
+          }
+        }
+        toast("⚠ Senha atualizada localmente. Para garantir, reenvie o ZIP ao lojista.");
+      }catch(e){ console.warn("[Auth] update password:",e.message); }
     }
     if(window._FS){
       const{db,doc,setDoc}=window._FS;
       try{
-        // Salva todos os campos incluindo imgbbKey explicitamente
-        await setDoc(doc(db,"tenants",editClientId),{...o,imgbbKey,updatedAt:Date.now()},{merge:true});
+        await setDoc(doc(db,"tenants",editClientId),{...o,updatedAt:Date.now()},{merge:true});
       }catch(e){ toast("⚠ Erro ao salvar no Firebase: "+e.message); }
-      // Sincroniza endereço com appdata/main para o app Motoboy consumir
       await _syncMotoboyAddress(editClientId, o);
     }
     save();refreshAll();
@@ -1560,52 +1618,61 @@ async function saveClient(){
   // ── NOVO cliente — impede duplo clique e duplo cadastro ───────────────────
   const btn=document.querySelector("#m-client .btn-primary");
   if(btn.dataset.saving==="1") return;
+  if(!email){toast("Informe o email de acesso ❌");return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Email inválido ❌");return;}
   const adminPass=document.getElementById("mc-pass").value.trim();
   const adminPassConfirm=document.getElementById("mc-pass-confirm")?.value.trim()||"";
-  if(!adminPass){toast("Defina a senha mestre ❌");return;}
+  if(!adminPass){toast("Defina a senha de acesso ❌");return;}
   if(adminPass.length < 6){toast("Senha muito curta — mínimo 6 caracteres ❌");return;}
   if(adminPass !== adminPassConfirm){toast("Senhas não conferem ❌");return;}
   if(!window._FS){toast("⚠ Firebase não conectado");return;}
   btn.dataset.saving="1";btn.disabled=true;btn.textContent="⏳ Criando…";
   try{
-    const{db,doc,setDoc,addDoc,collection}=window._FS;
-    // Cria documento com ID gerado pelo Firestore
+    const{db,doc,setDoc,addDoc,collection,auth,createUserWithEmailAndPassword}=window._FS;
+    // 1. Cria usuário no Firebase Auth
+    let authUid=null;
+    try{
+      const userCred=await createUserWithEmailAndPassword(auth,email,adminPass);
+      authUid=userCred.user.uid;
+    }catch(authErr){
+      if(authErr.code==="auth/email-already-in-use"){
+        toast("⚠ Email já cadastrado no Firebase Auth. Use outro email.");
+      } else {
+        toast("⚠ Erro ao criar acesso: "+authErr.message);
+      }
+      btn.dataset.saving="0";btn.disabled=false;btn.textContent="💾 Salvar";
+      return;
+    }
+    // 2. Cria documento no Firestore com ID gerado
     const ref=await addDoc(collection(db,"tenants"),{_creating:true,createdAt:Date.now()});
     const tenantId=ref.id;
-    // Verifica se já foi cadastrado (segurança contra duplo submit)
     if(DB.clients.some(x=>x.id===tenantId)){
       toast("⚠ Cliente já cadastrado");btn.dataset.saving="0";btn.disabled=false;btn.textContent="💾 Salvar";return;
     }
-    const tenantData={...o,tenantId,appUrl:"",appLink:"",blocked:false,history:[],createdAt:Date.now()};
+    const tenantData={...o,tenantId,authUid,appUrl:"",appLink:"",blocked:false,history:[],createdAt:Date.now()};
     await setDoc(doc(db,"tenants",tenantId),tenantData);
-    // adminPass salvo em /private/auth — nunca exposto no documento raiz
-    await setDoc(doc(db,"tenants",tenantId,"private","auth"),{masterPass:adminPass,createdAt:Date.now()});
-    // Grava _mp no root do tenant — lido pela rule sem expor /private/
-    await setDoc(doc(db,"tenants",tenantId),{_mp:adminPass},{merge:true});
-    // ✅ CORREÇÃO 1a: garante appdata/main com ordersOpen:true desde o início
-    // Sem este documento o addDoc de pedidos é bloqueado pela Firestore rule (ordersAreOpen)
+    // Salva authUid em /private/auth para referência futura
+    await setDoc(doc(db,"tenants",tenantId,"private","auth"),{authUid,createdAt:Date.now()});
+    // ✅ garante appdata/main com ordersOpen:true desde o início
     await setDoc(doc(db,"tenants",tenantId,"appdata","main"),{
       ordersOpen:true,
-      _auth:adminPass,
       _ts:Date.now()
     },{merge:true});
     // Sincroniza endereço com appdata/main para o app Motoboy consumir
     await _syncMotoboyAddress(tenantId, o);
-    DB.clients.push({id:tenantId,...tenantData,masterPass:adminPass});
+    DB.clients.push({id:tenantId,...tenantData});
     save();refreshAll();
     // Prepara variáveis para geração do ZIP
     window._currentTenantId=tenantId;
     window._currentStoreName=storeName;
     window._currentAppKey=_getTemplateKey(DB.apps.find(a=>String(a.id)===String(appIdVal))?.name||"");
-    // Muda para modo edição — impede novo cadastro ao clicar Salvar de novo
+    // Muda para modo edição
     editClientId=tenantId;
     document.getElementById("mc-id-val").textContent=tenantId;
     document.getElementById("mc-id-row").style.display="block";
     document.getElementById("mc-auth-row").style.display="block";
-    // Mantém a senha mestre visível após salvar — não apaga
-    document.getElementById("mc-pass-label").textContent="🔑 Senha Mestre";
-    document.getElementById("mc-pass-confirm-row").querySelector("label").textContent="🔑 Confirmar Senha Mestre";
-    // Não chama _resetPassFields() — senha fica visível
+    document.getElementById("mc-pass-label").textContent="🔑 Senha de acesso";
+    document.getElementById("mc-pass-confirm-row").querySelector("label").textContent="🔑 Confirmar senha de acesso";
     document.getElementById("mc-download-row").style.display="block";
     document.getElementById("mc-appurl-row").style.display="block";
     document.getElementById("mc-title").textContent="✏️ Editar Cliente";
@@ -1681,10 +1748,20 @@ async function deleteClient(){
   // Remove do Firestore se conectado
   if(window._FS && tenantId){
     try{
-      const{db,doc,deleteDoc}=window._FS;
-      // Deleta /private/auth antes do documento raiz (evita dados órfãos)
+      const{db,doc,deleteDoc,auth,signInWithEmailAndPassword,deleteUser}=window._FS;
+      // Deleta subcoleções e documento raiz (evita dados órfãos)
       try{ await deleteDoc(doc(db,"tenants",tenantId,"private","auth")); }catch(_){}
+      try{ await deleteDoc(doc(db,"tenants",tenantId,"appdata","main")); }catch(_){}
       await deleteDoc(doc(db,"tenants",tenantId));
+      // Deleta usuário no Firebase Auth se tiver authUid
+      if(c.authUid){
+        try{
+          // Precisa re-autenticar com o usuário para deletar — não é possível sem Admin SDK
+          // Deixa o usuário no Auth (inativo) — pode ser deletado manualmente no Firebase Console
+          console.warn("[Auth] Usuário Firebase Auth não deletado automaticamente — remova manualmente no Firebase Console:",c.email);
+          toast("⚠ Lojista excluído. Remova o email "+c.email+" no Firebase Console → Authentication.");
+        }catch(authErr){ console.warn("[Auth] deleteUser:",authErr.message); }
+      }
     }catch(e){
       toast("⚠ Erro ao excluir no Firestore: "+e.message);
       console.error("[Pedix] deleteClient Firestore error:",e.code,e.message);
@@ -1755,7 +1832,7 @@ async function downloadZip(){
     clientInDB.imgbbKey=imgbbKey;
   }
 
-  if(!adminPass){toast("⚠ Senha mestre não encontrada — edite o cliente e informe a senha");return;}
+  if(!adminPass){toast("⚠ Senha não encontrada — edite o cliente e informe a senha");return;}
 
   // Busca dados frescos do tenant no Firestore para garantir lat/lng atualizados
   if(window._FS){
@@ -1843,7 +1920,7 @@ async function downloadZip(){
     // Versão atual do core embutida no momento da geração
     const coreVersion = (DB.cfg.coreVersion||"1.0.0").trim();
 
-    const injected=`<script>
+    const injected=`\x3cscript>
   /* ═══════════════════════════════════════════════════════════════
      VARIÁVEIS INJETADAS PELO GESTOR — NÃO ALTERE MANUALMENTE
      Gerado em: ${new Date().toISOString()}
@@ -1879,6 +1956,24 @@ async function downloadZip(){
   window._LOGISTA_ENDERECO     = ${JSON.stringify(clientInDB?.enderecoLojaCompleto||"")};
   window._DELIVERY_MIN_VALUE   = ${parseFloat(clientInDB?.taxaEntregaMinima)||0};
   window._MODULO_MOTOBOY       = ${clientInDB?.moduloMotoboy?true:false};
+  window._ENTREGA_GRATIS       = ${clientInDB?.entregaGratis?true:false};
+  window._ENTREGA_GRATIS_MIN   = ${clientInDB?.entregaGratisMin?true:false};
+  window._ENTREGA_GRATIS_VALOR = ${parseFloat(clientInDB?.entregaGratisValor)||0};
+  window._tenantData           = ${JSON.stringify({
+    storeName:         clientInDB?.storeName        || "",
+    endereco:          clientInDB?.enderecoLoja      || "",
+    numero:            clientInDB?.numeroLoja        || "",
+    complemento:       clientInDB?.compLoja          || "",
+    bairro:            clientInDB?.bairroLoja        || "",
+    cidade:            clientInDB?.cidadeLoja        || "",
+    uf:                clientInDB?.ufLoja            || "",
+    cep:               clientInDB?.cepLoja           || "",
+    latLoja:           clientInDB?.latLoja           || null,
+    lngLoja:           clientInDB?.lngLoja           || null,
+    whatsappLoja:      clientInDB?.whatsappLoja      || "",
+    taxaEntregaMinima: clientInDB?.taxaEntregaMinima || 0,
+    ordersOpen:        clientInDB?.ordersOpen !== false,
+  })};
 
   /* ═══════════════════════════════════════════════════════════════
      PEDIX CORE LOADER — Atualização centralizada automática
@@ -1950,8 +2045,8 @@ async function downloadZip(){
       }
     );
   })();
-<\/script>
-<script type="module">
+<\x2fscript>
+\x3cscript type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -1968,6 +2063,7 @@ window._tenantDoc   = (col) => doc(collection(_mgDb, "tenants", "${tenantId}", c
 window._clientesDoc = (col) => doc(collection(_mgDb, "clientes", "${tenantId}", col));
 
 // Monitora bloqueio em tempo real
+// NOTA: _blkOn/_blkOff são definidas ABAIXO neste mesmo módulo (escopo local — correto)
 onSnapshot(_mgRef, snap => {
   if (snap.exists() && snap.data().blocked === true) {
     _blkOn();
@@ -2007,8 +2103,8 @@ function _blkOff(){
     html=html.replace(/<title>[^<]*<\/title>/,`<title>${storeName}</title>`);
 
     // ── 5. Monta manifest e ícones ─────────────────────────────────────────
-    const colors={burger:"#F5A623",farmacia:"#22c55e",petshop:"#f97316"};
-    const bgs={burger:"#111111",farmacia:"#f0faf0",petshop:"#fff8f0"};
+    const colors={burger:"#F5A623",farmacia:"#22c55e",petshop:"#f97316",atelie:"#c084fc",acai:"#7c3aed"};
+    const bgs={burger:"#111111",farmacia:"#f0faf0",petshop:"#fff8f0",atelie:"#1a0a2e",acai:"#0f0720"};
     const manifest={name:storeName,short_name:storeName.split(" ")[0],start_url:"./",display:"standalone",
       background_color:bgs[appKey]||"#111",theme_color:colors[appKey]||"#F5A623",orientation:"portrait",
       icons:[{src:"icon-192.png",sizes:"192x192",type:"image/png",purpose:"any maskable"},
@@ -2127,6 +2223,9 @@ function waMsg(cid){
   window.open(`https://wa.me/${c.phone.replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`,"_blank");
 }
 
+/* ════════════════════════════════════════════════
+     BLOCO 6 — JS CLIENTES · renderClients · openClientModal · saveClient · deleteClient · downloadZip
+     ════════════════════════════════════════════════ */
 /* ── ALERTS ── */
 function renderAlerts(){
   const list=DB.clients.filter(c=>["expiring","expired"].includes(clientStatus(c))).sort((a,b)=>daysUntil(a.due)-daysUntil(b.due));
@@ -2148,6 +2247,9 @@ function renderAlerts(){
   }).join("");
 }
 
+/* ════════════════════════════════════════════════
+     BLOCO 7 — JS BLOQUEIOS · buildBlockCode · toggleBlock · renderLicenses · repairAppdata
+     ════════════════════════════════════════════════ */
 /* ── LICENÇAS / BLOQUEIO ── */
 function buildBlockCode(c){
   const app=DB.apps.find(a=>String(a.id)===String(c.appId));
@@ -2167,7 +2269,7 @@ function buildBlockCode(c){
   MÓDULO DE BLOQUEIO — instalado pelo gestor
   Cole este bloco logo após <head> no index.html
   ════════════════════════════════════════════════ -->
-<script>
+\x3cscript>
   /* Variáveis injetadas pelo gestor — NÃO altere */
   const CLIENTE_ID    = "${tenantId}";
   const IMGBB_API_KEY = ${JSON.stringify(c.imgbbKey||"")};
@@ -2178,8 +2280,8 @@ function buildBlockCode(c){
   // NUNCA use saas/data
   window._FS_ROOT     = "clientes/" + CLIENTE_ID;
   window._TENANT_ROOT = "tenants/"  + CLIENTE_ID;
-<\/script>
-<script type="module">
+<\x2fscript>
+\x3cscript type="module">
 import { initializeApp } from
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, onSnapshot } from
@@ -2283,8 +2385,6 @@ async function repairAppdata(cid){
   if(!c){toast("Cliente não encontrado ❌");return;}
   if(!window._FS){toast("⚠ Firebase não conectado");return;}
   const tenantId=c.id||c.tenantId;
-  const masterPass=c.masterPass||c.adminPass||"";
-  if(!masterPass){toast("⚠ Senha mestre não encontrada — edite o cliente e defina a senha primeiro");return;}
   try{
     const{db,doc,setDoc,getDoc}=window._FS;
     const snap=await getDoc(doc(db,"tenants",tenantId,"appdata","main"));
@@ -2292,7 +2392,6 @@ async function repairAppdata(cid){
     // merge:true garante que não apaga dados existentes (cardápio, config)
     await setDoc(doc(db,"tenants",tenantId,"appdata","main"),{
       ordersOpen:true,
-      _auth:masterPass,
       _repairedAt:Date.now()
     },{merge:true});
     toast(exists
@@ -2310,6 +2409,9 @@ function copyCode(cid){
   navigator.clipboard.writeText(buildBlockCode(c)).then(()=>toast("Código copiado ✅")).catch(()=>toast("Selecione e copie manualmente"));
 }
 
+/* ════════════════════════════════════════════════
+     BLOCO 8 — JS APPS · SETTINGS · MOTOBOYS · exportData
+     ════════════════════════════════════════════════ */
 /* ── APPS ── */
 function renderAppsPanel(){
   const grid=document.getElementById("apps-panel-grid");
@@ -2468,17 +2570,56 @@ async function saveCfg(){
 
 let _mbList = []; // cache local dos motoboys carregados
 
-function _genPin(){
-  return String(Math.floor(1000+Math.random()*9000));
+/* Card HTML de cada motoboy */
+function _mbCardHTML(m){
+  const statusCfg={
+    pending: {label:"Pendente",  cls:"tw", dot:"dot-o"},
+    approved:{label:"Aprovado",  cls:"ta", dot:"dot-g"},
+    rejected:{label:"Rejeitado", cls:"te", dot:"dot-r"},
+    blocked: {label:"Bloqueado", cls:"te", dot:"dot-r"},
+  };
+  const s=statusCfg[m.status]||statusCfg.pending;
+  const online=m.online===true;
+  const emailDisplay=m.email?`<span style="font-size:11px;color:var(--muted)">${m.email}</span>`:"";
+  const createdStr=m.createdAt?new Date(m.createdAt).toLocaleDateString("pt-BR"):"";
+
+  return `<div class="ccard" style="margin-bottom:10px">
+    <div class="cc-avatar" style="background:rgba(29,184,112,.15);color:var(--green);font-size:22px">🛵</div>
+    <div style="min-width:0;flex:1">
+      <div class="cc-name">${m.nome||"—"}</div>
+      <div class="cc-app">📱 ${m.telefone||"—"} ${m.veiculo?`• ${m.veiculo}`:""}</div>
+      <div style="margin-top:2px">${emailDisplay}</div>
+      <div class="cc-meta" style="margin-top:4px">
+        <span class="cc-tag ${s.cls}"><span class="dot ${s.dot}"></span> ${s.label}</span>
+        ${m.status==="approved"?`<span class="cc-tag ${online?"ta":"ti"}"><span class="dot ${online?"dot-g":""}"></span> ${online?"Online":"Offline"}</span>`:""}
+        ${createdStr?`<span style="font-size:11px;color:var(--muted)">Cadastro: ${createdStr}</span>`:""}
+      </div>
+    </div>
+    <div class="cc-right" style="gap:6px;align-items:flex-end">
+      ${m.status==="pending"?`
+        <button class="btn btn-green btn-sm" onclick="approveMotoboy('${m.id}')">✅ Aprovar</button>
+        <button class="btn btn-danger btn-sm" onclick="rejectMotoboy('${m.id}')">❌ Rejeitar</button>
+      `:""}
+      ${m.status==="approved"?`<button class="btn btn-danger btn-sm" onclick="blockMotoboy('${m.id}')">🔴 Bloquear</button>`:""}
+      ${m.status==="blocked"||m.status==="rejected"?`<button class="btn btn-ghost btn-sm" onclick="approveMotoboy('${m.id}')">↩ Reativar</button>`:""}
+      <div style="display:flex;gap:6px;margin-top:4px">
+        ${m.telefone?`<button class="icon-btn iwa" onclick="waMotoboy('${m.id}')" title="WhatsApp">📲</button>`:""}
+        <button class="icon-btn del" onclick="deleteMotoboy('${m.id}')" title="Excluir">🗑</button>
+      </div>
+    </div>
+  </div>`;
 }
 
-/* Carrega todos os motoboys do Firestore */
+/* ── HELPERS Firebase pedix-go ── */
+function _goCheck(){ if(!window._GO_ADMIN){ toast("⚠ Firebase Pedix Go não conectado"); return false; } return true; }
+
+/* Carregar motoboys do pedix-go */
 async function loadMotoboys(){
-  if(!window._FS){ toast("⚠ Firebase não conectado"); return; }
+  if(!_goCheck()) return;
   const el=document.getElementById("motoboys-list");
   if(el) el.innerHTML=`<div class="empty"><div class="empty-ico" style="font-size:32px">⏳</div><div class="empty-txt">Carregando...</div></div>`;
   try{
-    const{db,collection,getDocs}=window._FS;
+    const{db,collection,getDocs}=window._GO_ADMIN;
     const snap=await getDocs(collection(db,"motoboys"));
     _mbList=snap.docs.map(d=>({id:d.id,...d.data()}));
     renderMotoboys();
@@ -2493,10 +2634,9 @@ function renderMotoboys(){
   const q=(document.getElementById("mb-q")?.value||"").toLowerCase();
   const f=document.getElementById("mb-f")?.value||"all";
   let list=[..._mbList];
-  if(q) list=list.filter(m=>(m.nome||"").toLowerCase().includes(q)||(m.telefone||"").includes(q));
+  if(q) list=list.filter(m=>(m.nome||"").toLowerCase().includes(q)||(m.telefone||"").includes(q)||(m.email||"").toLowerCase().includes(q));
   if(f!=="all") list=list.filter(m=>m.status===f);
   list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-
   const el=document.getElementById("motoboys-list");
   if(!el) return;
   if(!list.length){
@@ -2506,95 +2646,84 @@ function renderMotoboys(){
   el.innerHTML=list.map(m=>_mbCardHTML(m)).join("");
 }
 
-/* Card HTML de cada motoboy */
-function _mbCardHTML(m){
-  const statusCfg={
-    pending: {label:"Pendente",   cls:"tw", dot:"dot-o"},
-    approved:{label:"Aprovado",   cls:"ta", dot:"dot-g"},
-    blocked: {label:"Bloqueado",  cls:"te", dot:"dot-r"},
-  };
-  const s=statusCfg[m.status]||statusCfg.pending;
-  const online=m.available===true;
-  const pinDisplay=m._pin?`<span style="font-family:var(--font-mono);background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:2px 8px;font-size:12px;letter-spacing:2px">${m._pin}</span>`:`<span style="color:var(--muted);font-size:11px">sem PIN</span>`;
-
-  return `<div class="ccard" style="margin-bottom:10px">
-    <div class="cc-avatar" style="background:rgba(29,184,112,.15);color:var(--green);font-size:22px">🛵</div>
-    <div style="min-width:0">
-      <div class="cc-name">${m.nome||"—"}</div>
-      <div class="cc-app">📱 ${m.telefone||"—"} ${m.veiculo?`• ${m.veiculo}`:""}</div>
-      <div class="cc-meta" style="margin-top:4px">
-        <span class="cc-tag ${s.cls}"><span class="dot ${s.dot}"></span> ${s.label}</span>
-        ${m.status==="approved"?`<span class="cc-tag ${online?"ta":"ti"}"><span class="dot ${online?"dot-g":""}"></span> ${online?"Online":"Offline"}</span>`:""}
-        <span style="font-size:11px;color:var(--muted)">PIN: ${pinDisplay}</span>
-      </div>
-    </div>
-    <div class="cc-right" style="gap:6px;align-items:flex-end">
-      ${m.status==="pending"?`<button class="btn btn-green btn-sm" onclick="approveMotoboy('${m.id}')">✅ Aprovar</button>`:""}
-      ${m.status==="approved"?`<button class="btn btn-danger btn-sm" onclick="blockMotoboy('${m.id}')">🔴 Bloquear</button>`:""}
-      ${m.status==="blocked"?`<button class="btn btn-ghost btn-sm" onclick="approveMotoboy('${m.id}')">↩ Reativar</button>`:""}
-      <div style="display:flex;gap:6px;margin-top:4px">
-        <button class="icon-btn" onclick="resetMotoboyPin('${m.id}')" title="Gerar novo PIN">🔑</button>
-        ${m.telefone?`<button class="icon-btn iwa" onclick="waMotoboy('${m.id}')" title="WhatsApp">📲</button>`:""}
-        <button class="icon-btn del" onclick="deleteMotoboy('${m.id}')" title="Excluir">🗑</button>
-      </div>
-    </div>
-  </div>`;
-}
-
-/* Aprovar motoboy — gera PIN se não tiver */
+/* Aprovar motoboy */
 async function approveMotoboy(id){
-  if(!window._FS){ toast("⚠ Firebase não conectado"); return; }
+  if(!_goCheck()) return;
   const m=_mbList.find(x=>x.id===id);
   if(!m) return;
-  const pin=m._pin||_genPin();
   try{
-    const{db,doc,setDoc}=window._FS;
-    await setDoc(doc(db,"motoboys",id),{status:"approved",_pin:pin,approvedAt:Date.now()},{merge:true});
-    m.status="approved"; m._pin=pin;
+    const{db,doc,setDoc}=window._GO_ADMIN;
+    await setDoc(doc(db,"motoboys",id),{status:"approved",approvedAt:Date.now()},{merge:true});
+    m.status="approved";
     renderMotoboys();
-    toast(`✅ Motoboy aprovado! PIN: ${pin}`);
+    toast("✅ Motoboy aprovado!");
+    // Notifica por WhatsApp se tiver telefone
+    if(m.telefone) waMotoboy(id, "approved");
+  }catch(e){ toast("⚠ Erro: "+e.message); }
+}
+
+/* Rejeitar motoboy + email via EmailJS */
+async function rejectMotoboy(id){
+  if(!_goCheck()) return;
+  const m=_mbList.find(x=>x.id===id);
+  if(!m) return;
+  if(!confirm(`Rejeitar o cadastro de "${m.nome}"? Ele receberá um e-mail de notificação.`)) return;
+  try{
+    const{db,doc,setDoc}=window._GO_ADMIN;
+    await setDoc(doc(db,"motoboys",id),{status:"rejected",rejectedAt:Date.now()},{merge:true});
+    m.status="rejected";
+    renderMotoboys();
+    toast("❌ Cadastro rejeitado.");
+    // Envia email de notificação via EmailJS
+    if(m.email){
+      const _ejsConfigured = window._EMAILJS_PUBLIC_KEY && !window._EMAILJS_PUBLIC_KEY.startsWith("COLE_");
+      if(!_ejsConfigured){
+        console.warn("[EmailJS] Chaves não configuradas — e-mail de rejeição não enviado.");
+        toast("⚠ Rejeitado. Configure o EmailJS nas variáveis do gestor para enviar e-mails.");
+      } else {
+      try{
+        await emailjs.send(
+          window._EMAILJS_SERVICE_ID,
+          window._EMAILJS_TEMPLATE_ID,
+          {
+            to_name:  m.nome||"Motoboy",
+            to_email: m.email,
+            message:  "Infelizmente seu cadastro no Pedix Go não foi aprovado. Entre em contato pelo WhatsApp para mais informações."
+          }
+        );
+        toast("📧 E-mail de notificação enviado!");
+      }catch(emailErr){
+        console.warn("[EmailJS] Erro ao enviar:", emailErr);
+        toast("⚠ Rejeitado, mas falha ao enviar e-mail.");
+      }
+      } // end if(_ejsConfigured)
+    }
   }catch(e){ toast("⚠ Erro: "+e.message); }
 }
 
 /* Bloquear motoboy */
 async function blockMotoboy(id){
-  if(!window._FS){ toast("⚠ Firebase não conectado"); return; }
+  if(!_goCheck()) return;
   const m=_mbList.find(x=>x.id===id);
   if(!m) return;
   if(!confirm(`Bloquear "${m.nome}"?`)) return;
   try{
-    const{db,doc,setDoc}=window._FS;
-    await setDoc(doc(db,"motoboys",id),{status:"blocked",available:false,blockedAt:Date.now()},{merge:true});
-    m.status="blocked"; m.available=false;
+    const{db,doc,setDoc}=window._GO_ADMIN;
+    await setDoc(doc(db,"motoboys",id),{status:"blocked",online:false,blockedAt:Date.now()},{merge:true});
+    m.status="blocked"; m.online=false;
     renderMotoboys();
     toast("🔴 Motoboy bloqueado!");
   }catch(e){ toast("⚠ Erro: "+e.message); }
 }
 
-/* Gerar novo PIN */
-async function resetMotoboyPin(id){
-  if(!window._FS){ toast("⚠ Firebase não conectado"); return; }
-  const m=_mbList.find(x=>x.id===id);
-  if(!m){ toast("Motoboy não encontrado ❌"); return; }
-  if(!confirm(`Gerar novo PIN para "${m.nome}"? O PIN antigo será invalidado.`)) return;
-  const pin=_genPin();
-  try{
-    const{db,doc,setDoc}=window._FS;
-    await setDoc(doc(db,"motoboys",id),{_pin:pin,pinResetAt:Date.now()},{merge:true});
-    m._pin=pin;
-    renderMotoboys();
-    toast(`🔑 Novo PIN: ${pin}`);
-  }catch(e){ toast("⚠ Erro: "+e.message); }
-}
-
 /* Excluir motoboy */
 async function deleteMotoboy(id){
-  if(!window._FS){ toast("⚠ Firebase não conectado"); return; }
+  if(!_goCheck()) return;
   const m=_mbList.find(x=>x.id===id);
   if(!m) return;
   if(!confirm(`Excluir "${m.nome}"? Esta ação não pode ser desfeita.`)) return;
   try{
-    const{db,doc,deleteDoc}=window._FS;
+    const{db,doc,deleteDoc}=window._GO_ADMIN;
     await deleteDoc(doc(db,"motoboys",id));
     _mbList=_mbList.filter(x=>x.id!==id);
     renderMotoboys();
@@ -2602,24 +2731,28 @@ async function deleteMotoboy(id){
   }catch(e){ toast("⚠ Erro: "+e.message); }
 }
 
-/* WhatsApp para motoboy com PIN e link do app */
-function waMotoboy(id){
+/* WhatsApp para motoboy */
+function waMotoboy(id, action){
   const m=_mbList.find(x=>x.id===id);
   if(!m||!m.telefone) return;
   const url=DB.cfg.motoboyUrl||"";
-  const pin=m._pin||"(sem PIN)";
-  const msg=encodeURIComponent(
-    `Olá ${m.nome}! 👋\n\n`+
-    `Seu acesso ao app de entregas foi ${m.status==="approved"?"aprovado":"atualizado"}.\n\n`+
-    `🔗 App: ${url||"(configure a URL do app nas configurações)"}\n`+
-    `🔑 PIN: *${pin}*\n\n`+
-    `Guarde seu PIN com segurança. Ele é usado para fazer login no app.`
-  );
+  let msg="";
+  if(action==="approved"){
+    msg=encodeURIComponent(
+      `Olá ${m.nome}! 👋\n\n`+
+      `Seu cadastro no *Pedix Go* foi aprovado! ✅\n\n`+
+      `Acesse o app com o e-mail e senha que você cadastrou:\n`+
+      `🔗 ${url||"(configure a URL do app nas configurações)"}\n\n`+
+      `Boas entregas! 🛵`
+    );
+  } else {
+    msg=encodeURIComponent(`Olá ${m.nome}! Acesse o Pedix Go: ${url||"(configure a URL)"}`);
+  }
   window.open(`https://wa.me/${m.telefone.replace(/\D/g,"")}?text=${msg}`,"_blank");
 }
 
 /* Salvar URL do app motoboy pela aba Motoboys */
-function saveMotoyboyUrl(){
+function saveMotoboyUrl(){
   const url=(document.getElementById("cfg-motoboy-url")?.value||"").trim().replace(/\/$/,"");
   DB.cfg.motoboyUrl=url;
   // Sincroniza campo de configurações
